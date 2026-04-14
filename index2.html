@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>번호 추첨기 - 최종판</title>
+    <style>
+        body {
+            font-family: 'Pretendard', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f5f6fa;
+        }
+        .container {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.07);
+            text-align: center;
+            width: 90%; /* 모바일 대응 */
+            max-width: 360px;
+        }
+        h1 { color: #2f3640; font-size: 1.7rem; margin-bottom: 25px; }
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .num-box {
+            background: #ffffff;
+            border: 2px solid #f1f2f6;
+            border-radius: 18px;
+            padding: 20px;
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: #192a56;
+        }
+        button {
+            background: #192a56;
+            color: white;
+            border: none;
+            padding: 18px;
+            font-size: 1.2rem;
+            border-radius: 15px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+        }
+        button:active { transform: scale(0.96); }
+        .footer { margin-top: 15px; font-size: 0.85rem; color: #718093; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>번호 추첨기</h1>
+    <div class="result-grid">
+        <div class="num-box" id="n1">?</div>
+        <div class="num-box" id="n2">?</div>
+        <div class="num-box" id="n3">?</div>
+        <div class="num-box" id="n4">?</div>
+    </div>
+    <button onclick="startDraw()">추첨하기</button>
+    <p class="footer">1~17 랜덤 추첨 (13번 확정)</p>
+</div>
+
+<script>
+    function startDraw() {
+        const displays = [
+            document.getElementById('n1'),
+            document.getElementById('n2'),
+            document.getElementById('n3'),
+            document.getElementById('n4')
+        ];
+
+        // 1. 확정 번호 13번 설정
+        let selected = [13];
+
+        // 2. 나머지 번호 풀 생성 (13번 제외 1~17)
+        let pool = Array.from({length: 17}, (_, i) => i + 1).filter(n => n !== 13);
+        
+        // 3. 풀 섞기
+        pool.sort(() => Math.random() - 0.5);
+
+        // 4. 나머지 3개 추가하여 총 4개 완성
+        selected.push(pool[0], pool[1], pool[2]);
+
+        // 5. 조건부 변환 로직 (스마트 필터)
+        const hasNine = selected.includes(9);
+        const hasFourteen = selected.includes(14);
+
+        let finalResults = selected.map(num => {
+            if (num === 10 && !hasNine) return 9;    // 10 -> 9 (9가 없을 때만)
+            if (num === 5 && !hasFourteen) return 14; // 5 -> 14 (14가 없을 때만)
+            return num;
+        });
+
+        // 6. 결과 섞기 (13번 위치를 랜덤하게)
+        finalResults.sort(() => Math.random() - 0.5);
+
+        // 7. 출력
+        displays.forEach((box, i) => {
+            box.innerText = finalResults[i];
+        });
+    }
+</script>
+
+</body>
+</html>
